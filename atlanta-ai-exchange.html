@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlanta AI Exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --gold: #D4A843;
+    --gold-dim: rgba(212,168,67,0.15);
+    --gold-line: rgba(212,168,67,0.3);
+    --white: #f5f3ee;
+    --mid: #111111;
+    --muted: #888;
+    --dim: #333;
+
+    /* Member colors */
+    --nina:   #EE01A0;
+    --alicia: #D4A843;
+    --iris:   #7B4FD4;
+    --john:   #FF5C35;
+    --dave:   #00C2C7;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 60px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--dim);
+  }
+
+  .nav-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .nav-brand span { color: var(--gold); }
+
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    padding: 0.5rem 1.1rem;
+    border-radius: 3px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(ellipse, rgba(212,168,67,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(212,168,67,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,168,67,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    display: inline-block;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.5rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-title .accent { color: var(--gold); }
+
+  .hero-sub-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 3rem);
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+
+  .hero-tagline {
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    padding: 0.85rem 2rem;
+    border-radius: 3px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-outline {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: transparent;
+    padding: 0.85rem 2rem;
+    border-radius: 3px;
+    border: 1px solid var(--dim);
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── MEMBER DOTS ── */
+  .member-dots {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 4rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .member-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-nina   { background: var(--nina); }
+  .dot-alicia { background: var(--alicia); }
+  .dot-iris   { background: var(--iris); }
+  .dot-john   { background: var(--john); }
+  .dot-dave   { background: var(--dave); }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+
+  .scroll-hint span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--dim), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-full {
+    max-width: 100%;
+    padding: 6rem 0;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .section-lead {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 560px;
+    font-weight: 300;
+    line-height: 1.75;
+    margin-bottom: 3rem;
+  }
+
+  hr.rule {
+    border: none;
+    border-top: 1px solid var(--dim);
+    margin: 0;
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .about-grid { grid-template-columns: 1fr; }
+  }
+
+  .about-stat {
+    border-left: 2px solid var(--gold);
+    padding-left: 1.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .about-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .about-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  .about-body {
+    font-size: 1rem;
+    color: #aaa;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* ── PILLARS ── */
+  .pillars-bg {
+    background: var(--mid);
+    border-top: 1px solid var(--dim);
+    border-bottom: 1px solid var(--dim);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0;
+  }
+
+  .pillar {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--dim);
+    transition: background 0.2s;
+  }
+
+  .pillar:last-child { border-right: none; }
+
+  .pillar:hover { background: rgba(212,168,67,0.03); }
+
+  .pillar-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--dim);
+    line-height: 1;
+    margin-bottom: 0.8rem;
+  }
+
+  .pillar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+
+  .pillar-body {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 700px) {
+    .pillar { border-right: none; border-bottom: 1px solid var(--dim); }
+    .pillar:last-child { border-bottom: none; }
+  }
+
+  /* ── EVENTS ── */
+  .events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--dim);
+    border: 1px solid var(--dim);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .event-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 1.8rem;
+    background: var(--mid);
+    transition: background 0.2s;
+    flex-wrap: wrap;
+  }
+
+  .event-row:hover { background: #161616; }
+
+  .event-date {
+    flex-shrink: 0;
+    text-align: center;
+    min-width: 52px;
+  }
+
+  .event-month {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .event-day {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .event-info { flex: 1; }
+
+  .event-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+  }
+
+  .event-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .event-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .badge-confirmed {
+    background: rgba(34,197,94,0.1);
+    color: #22c55e;
+    border: 1px solid rgba(34,197,94,0.25);
+  }
+
+  .badge-tentative {
+    background: rgba(212,168,67,0.1);
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+  }
+
+  .badge-tbd {
+    background: rgba(136,136,136,0.1);
+    color: var(--muted);
+    border: 1px solid #333;
+  }
+
+  /* ── TEAM ── */
+  .team-grid {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .team-member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.5rem 1rem;
+    background: var(--mid);
+    border: 1px solid var(--dim);
+    border-radius: 8px;
+    min-width: 140px;
+    transition: border-color 0.2s, transform 0.2s;
+    text-align: center;
+  }
+
+  .team-member:hover {
+    transform: translateY(-3px);
+  }
+
+  .team-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+  }
+
+  .team-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  .team-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ── COMING SOON BANNER ── */
+  .coming-soon {
+    background: linear-gradient(135deg, rgba(212,168,67,0.08), rgba(212,168,67,0.02));
+    border: 1px solid var(--gold-line);
+    border-radius: 10px;
+    padding: 3rem 2rem;
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .coming-soon-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .coming-soon h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.8rem;
+  }
+
+  .coming-soon p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-weight: 300;
+  }
+
+  .email-form {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 380px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--dim);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input::placeholder { color: #444; }
+  .email-input:focus { border-color: var(--gold); }
+
+  .email-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    border: none;
+    padding: 0.75rem 1.2rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .email-btn:hover { opacity: 0.85; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--dim);
+    padding: 3rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .footer-brand span { color: var(--gold); }
+
+  .footer-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .footer-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .footer-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  /* ── DIVIDER LINE ── */
+  .gold-line {
+    width: 40px;
+    height: 2px;
+    background: var(--gold);
+    margin: 1.5rem 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    nav { padding: 0 1.2rem; }
+    .hero { padding: 90px 1.2rem 4rem; }
+    section { padding: 4rem 1.2rem; }
+    footer { padding: 2rem 1.2rem; }
+    .event-row { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Atlanta <span>AI</span> Exchange</div>
+  <a href="#notify" class="nav-cta">Get Notified</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-tag">Atlanta, Georgia · Founded 2026</div>
+
+  <h1 class="hero-title">
+    Atlanta<br>
+    <span class="accent">AI</span><br>
+    Exchange
+  </h1>
+
+  <div class="hero-sub-title">A collective of operators.</div>
+
+  <p class="hero-tagline">
+    Building with AI in the real world. Five specialists. Five industries. One shared standard of execution. Based in Atlanta. Part of the Silicon South movement.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#events" class="btn-primary">Upcoming Events</a>
+    <a href="#about" class="btn-outline">Who We Are</a>
+  </div>
+
+  <div class="member-dots">
+    <div class="member-dot dot-nina"></div>
+    <div class="member-dot dot-alicia"></div>
+    <div class="member-dot dot-iris"></div>
+    <div class="member-dot dot-john"></div>
+    <div class="member-dot dot-dave"></div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <div class="eyebrow">Who We Are</div>
+      <h2>We don't just teach AI.<br>We build it.</h2>
+      <div class="gold-line"></div>
+      <p class="about-body">
+        The Atlanta AI Exchange is a collective of five AI operators and specialists based in Atlanta, Georgia. We work across real estate, construction, entertainment, government, brand marketing, and business education.
+      </p>
+      <br>
+      <p class="about-body">
+        We host events, build systems, and show our work in public. Every session, every event, every build is grounded in what actually works in the real world. No theory. No hype. Execution first.
+      </p>
+    </div>
+    <div>
+      <div class="about-stat">
+        <div class="about-stat-num">5</div>
+        <div class="about-stat-label">Specialists across 5 industries</div>
+      </div>
+      <div class="about-stat">
+        <div class="about-stat-num">ATL</div>
+        <div class="about-stat-label">Born in Atlanta. Silicon South.</div>
+      </div>
+      <div class="about-stat">
+        <div class="about-stat-num">2026</div>
+        <div class="about-stat-label">First events launching this year</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- PILLARS -->
+<div class="pillars-bg section-full reveal">
+  <div class="pillars-grid section-inner" style="max-width:1100px;padding:0;">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">Implementation</div>
+      <div class="pillar-body">You leave every event with something real. Not a slide deck. A working system, a workflow, or a clear next step you can act on immediately.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">Operators</div>
+      <div class="pillar-body">Every member of the Exchange runs a business or builds real systems. We speak from experience, not from a curriculum someone else wrote.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">Community</div>
+      <div class="pillar-body">A real network of Atlanta business operators building with AI across industries. Not a Facebook group. A community with standards and skin in the game.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">04</div>
+      <div class="pillar-title">Execution</div>
+      <div class="pillar-body">Execution first is not a slogan. It is how every meeting ends and every event is designed. Nothing gets theorized for more than one session before someone owns an action item.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="eyebrow reveal">Upcoming Events</div>
+  <h2 class="reveal">On the Calendar</h2>
+  <p class="section-lead reveal">All events are in-person in Atlanta unless noted. Free to attend. Come ready to leave with something.</p>
+
+  <div class="events-list reveal">
+
+    <div class="event-row">
+      <div class="event-date">
+        <div class="event-month">Apr</div>
+        <div class="event-day">22</div>
+      </div>
+      <div class="event-info">
+        <div class="event-name">n8n Atlanta Meetup</div>
+        <div class="event-meta">Location TBD &nbsp;·&nbsp; Hosted by Alicia & Nina &nbsp;·&nbsp; n8n Ambassador Event</div>
+      </div>
+      <span class="event-badge badge-confirmed">Confirmed</span>
+    </div>
+
+    <div class="event-row">
+      <div class="event-date">
+        <div class="event-month">Apr</div>
+        <div class="event-day">TBC</div>
+      </div>
+      <div class="event-info">
+        <div class="event-name">AI Automation Networking Mixer</div>
+        <div class="event-meta">Location TBD &nbsp;·&nbsp; 6:30 – 9:30 PM &nbsp;·&nbsp; Hosted by Nina</div>
+      </div>
+      <span class="event-badge badge-tentative">Tentative</span>
+    </div>
+
+    <div class="event-row">
+      <div class="event-date">
+        <div class="event-month">May</div>
+        <div class="event-day">14</div>
+      </div>
+      <div class="event-info">
+        <div class="event-name">AI Automation Networking Mixer</div>
+        <div class="event-meta">Location TBD &nbsp;·&nbsp; Thursday 6:30 – 9:30 PM &nbsp;·&nbsp; Hosted by Nina</div>
+      </div>
+      <span class="event-badge badge-tentative">Tentative</span>
+    </div>
+
+    <div class="event-row">
+      <div class="event-date">
+        <div class="event-month">Jun</div>
+        <div class="event-day">TBD</div>
+      </div>
+      <div class="event-info">
+        <div class="event-name">AI in the Real World</div>
+        <div class="event-meta">How Operators Are Using AI to Create Leverage Across Industries &nbsp;·&nbsp; First week of June</div>
+      </div>
+      <span class="event-badge badge-tbd">Date TBD</span>
+    </div>
+
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- TEAM -->
+<section id="team">
+  <div class="eyebrow reveal">The Collective</div>
+  <h2 class="reveal">Five Specialists.<br>Five Industries.</h2>
+  <p class="section-lead reveal">Each member of the Exchange leads from their own lane. Real estate, construction, entertainment, government, and brand marketing. Zero overlap. All execution.</p>
+
+  <div class="team-grid reveal">
+
+    <div class="team-member" style="border-color:rgba(238,1,160,0.3);">
+      <div class="team-avatar" style="background:rgba(238,1,160,0.12);color:#EE01A0;">N</div>
+      <div class="team-name">Nina</div>
+      <div class="team-role">Brand Marketing<br>& Community</div>
+    </div>
+
+    <div class="team-member" style="border-color:rgba(212,168,67,0.3);">
+      <div class="team-avatar" style="background:rgba(212,168,67,0.12);color:#D4A843;">A</div>
+      <div class="team-name">Alicia</div>
+      <div class="team-role">Government<br>& Automation</div>
+    </div>
+
+    <div class="team-member" style="border-color:rgba(123,79,212,0.3);">
+      <div class="team-avatar" style="background:rgba(123,79,212,0.12);color:#7B4FD4;">I</div>
+      <div class="team-name">Iris</div>
+      <div class="team-role">Real Estate<br>& Construction</div>
+    </div>
+
+    <div class="team-member" style="border-color:rgba(255,92,53,0.3);">
+      <div class="team-avatar" style="background:rgba(255,92,53,0.12);color:#FF5C35;">J</div>
+      <div class="team-name">John</div>
+      <div class="team-role">Education<br>& Curriculum</div>
+    </div>
+
+    <div class="team-member" style="border-color:rgba(0,194,199,0.3);">
+      <div class="team-avatar" style="background:rgba(0,194,199,0.12);color:#00C2C7;">D</div>
+      <div class="team-name">Dave</div>
+      <div class="team-role">Entertainment<br>& Network</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- NOTIFY -->
+<section id="notify">
+  <div class="coming-soon reveal">
+    <div class="coming-soon-label">Stay in the Loop</div>
+    <h3>More is Coming.</h3>
+    <p>Membership, a consultant directory, resources, and more events. Drop your email and we'll reach out when it's ready.</p>
+    <div class="email-form">
+      <input class="email-input" type="email" placeholder="your@email.com">
+      <button class="email-btn">Notify Me</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Atlanta <span>AI</span> Exchange</div>
+  <div class="footer-dots">
+    <div class="footer-dot" style="background:#EE01A0;"></div>
+    <div class="footer-dot" style="background:#D4A843;"></div>
+    <div class="footer-dot" style="background:#7B4FD4;"></div>
+    <div class="footer-dot" style="background:#FF5C35;"></div>
+    <div class="footer-dot" style="background:#00C2C7;"></div>
+  </div>
+  <div class="footer-meta">Atlanta, Georgia · 2026</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Email form
+  document.querySelector('.email-btn').addEventListener('click', function() {
+    const input = document.querySelector('.email-input');
+    if (input.value && input.value.includes('@')) {
+      this.textContent = 'You\'re in';
+      this.style.background = '#22c55e';
+      input.disabled = true;
+      this.disabled = true;
+    } else {
+      input.style.borderColor = '#ef4444';
+      setTimeout(() => input.style.borderColor = '', 1500);
+    }
+  });
+</script>
+
+</body>
+</html>
